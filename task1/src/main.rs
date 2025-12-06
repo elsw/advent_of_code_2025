@@ -14,46 +14,36 @@ fn zeros(adds: &Vec<i32>,start: i32,max: i32,count_passes: bool) -> i32{
     let mut file = LineWriter::new(file);
 
     for add in adds {
+        let start_on_zero = count == 0;
+        let pre_add = count;
         count += add; 
-        let after_add = count;
-
-        let div: i32 = count / max;
-        let rem = count % max;
-
-        if count >= max{
-            if count_passes {
-                zeros += div;
-            }
-            if rem == 0 {
-                zeros -= 1;
-            }
-            count -= div * max;
-        } 
-        else if count < 0 {
-            let mut div_plus = 1;
-            if rem == 0 {
-                div_plus = 0;
-            }
-            if count_passes {
-                zeros += (-div) + 1;
-                //If you start on zero then into minus, does not count as passing 0
-                if *add == count {
-                    zeros -= 1;
-                }
-            }
-            count += max * ((-div) + div_plus);
-        }
-
-        if count == 0 {
-            zeros+=1;
-        }
         
-        let mut direction = "L";
-        if *add > 0 {
-            direction = "R";
+        let divisions: i32 = count / max;
+        let end_on_zero = count % max == 0;
+
+        //Add any zeros point crossings
+        if count < 0 && count_passes{
+            if !start_on_zero {
+                zeros += divisions.abs() + 1;
+            }
+            else {
+                zeros += divisions.abs();
+            }
+        }
+        else if count > 0 && count_passes {
+            zeros += divisions;
+        }
+        else if end_on_zero && !start_on_zero {
+            zeros += 1;
         }
 
-        file.write_all(format!("{}{:<5} After add: {:<5} Zeros {} final: {} \n",direction,add,after_add,zeros,count).as_bytes()).expect("could not write to debug file");
+        //roll over to within range of 0 to max
+        count += (-divisions) * max;
+        if count < 0 {
+            count += max;
+        }
+
+        file.write_all(format!("{:<5} Pre count {:<5}  final: {:<5} Zeros {:<5}\n",add,pre_add,count,zeros).as_bytes()).expect("could not write to debug file");
 
     }
 
